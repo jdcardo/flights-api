@@ -1,0 +1,59 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Flight {
+  id          Int       @id @default(autoincrement())
+  origin      String
+  destination String
+  departure   DateTime
+  airline     String
+  price       Float
+
+  reservations Reservation[]
+
+  @@map("flights")
+}
+
+enum UserRole {
+  ADMIN
+  PASSENGER
+
+  @@map("user_role")
+}
+
+model User {
+  id        Int     @id @default(autoincrement())
+  name      String
+  email     String  @unique
+  password  String
+  role      UserRole
+
+  reservations Reservation[]
+
+  @@map("users")
+}
+
+model Reservation {
+  id              Int @id @default(autoincrement())
+  flightId        Int
+  passengerId     Int
+  seatNumber      Int
+  reservationDate DateTime  @default(now())
+
+  Flight          Flight    @relation(fields: [flightId], references: [id])
+  Passenger       User @relation(fields: [passengerId], references: [id])
+
+  @@map("reservations")
+}
