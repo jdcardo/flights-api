@@ -1,3 +1,4 @@
+import { hash } from "bcryptjs";
 import type { AddUserDTO } from "../dto/users";
 import usersRepository from "../repositories/users.repository";
 
@@ -6,8 +7,12 @@ export function findAll() {
     return users;
 }
 
-export async function add(data: AddUserDTO) {
-    await usersRepository.add(data);
+export async function add({password, ...rest}: AddUserDTO) {
+    const hashedPassword = await hash(password, 10);
+    await usersRepository.add({
+        password: hashedPassword,
+        ...rest,
+    });
 }
 
 export async function findById(id: number) {

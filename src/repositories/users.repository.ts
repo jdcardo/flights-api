@@ -3,6 +3,14 @@ import type { AddUserDTO } from "../dto/users";
 
 class UsersRepository {
     
+    async findByEmail(email:string) {
+        return await prisma.user.findUnique({
+            where: {
+                email,
+            }        
+        });
+    }
+    
     async findAll() {
         return await prisma.user.findMany({
             include: {
